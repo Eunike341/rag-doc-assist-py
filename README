@@ -1,0 +1,87 @@
+# Project 1: Context-Aware Document Assistant (RAG)
+=================================================
+
+Instead of a standard chatbot, this project builds an assistant that can "read" and answer questions based on a specific set of documents (like PDFs, company wikis, or long manuals) using Retrieval-Augmented Generation (RAG).
+
+### The Concept
+-----------
+
+The user uploads a document. The system chunks the text, converts it into vector embeddings, and stores it in a database. When the user asks a question, the system searches the database for the most relevant text chunks and feeds them to an LLM to generate an accurate, hallucination-free answer.
+
+### Core Skills Learned
+
+*   Vector databases
+*   Embedding models
+*   Prompt engineering
+*   The RAG architecture
+
+### Suggested Tech Stack
+
+*   **Language:** Python
+*   **Orchestration:** LangChain (`langchain`, `langchain-community`, `langchain-text-splitters`, `langchain-chroma`)
+*   **Vector Database:** ChromaDB
+*   **LLM & Embeddings API:** Google Gemini (`langchain-google-genai`)
+*   **Document Parsing:** `pypdf`
+
+🚀 Setup & Installation
+-----------------------
+
+### 1\. Python Virtual Environment Setup
+
+It is highly recommended to use a virtual environment. Assuming you have `pyenv` installed, follow these steps from your project root folder:
+
+    # Create the virtual environment using Python's built-in venv module
+    python -m venv .venv
+    
+    # Activate the virtual environment
+    source .venv/bin/activate
+    
+
+_Note: To deactivate the virtual environment when you are done, simply run `deactivate`._
+
+### 2\. Install Dependencies
+
+With your virtual environment activated, install the required packages:
+
+    pip install langchain langchain-community langchain-text-splitters langchain-google-genai langchain-chroma pypdf python-dotenv
+    
+
+### 3\. Environment Variables
+
+Securely store your API keys. Create a `.env` file in the root of your project directory and add your Google Gemini API key:
+
+    GEMINI_API_KEY=your_gemini_api_key_here
+    
+
+🛠️ Project Architecture (Step-by-Step)
+---------------------------------------
+
+### Phase 1: Setup and Ingestion
+
+1.  **Load the Document**: Use `PyPDFLoader` to read physical files (e.g., `handbook.pdf`) into raw strings alongside basic metadata.
+2.  **Chunk the Text**: Use `RecursiveCharacterTextSplitter` to break down large documents into smaller, overlapping chunks (e.g., `chunk_size=1000`, `chunk_overlap=200`). This ensures the text fits into the LLM context window while preserving semantic continuity across splits.
+
+### Phase 2: Embedding and Storage
+
+1.  **Initialize Embedding Model**: Use Google's `gemini-embedding-2` model to convert the text chunks into high-dimensional mathematical vectors.
+2.  **Populate Vector Database**: Store these embeddings locally using **ChromaDB**, which automatically creates a `chroma_db/` directory in your workspace.
+
+### Phase 3: Retrieval and Generation
+
+1.  **Set Up the Retriever**: Configure the vector database to perform similarity searches to fetch the top `k` (e.g., 3) relevant chunks based on a user's question.
+2.  **Engineer the RAG Prompt**: Instruct the LLM (`gemini-2.5-flash`) to generate answers based _strictly_ on the retrieved context to avoid hallucinations.
+3.  **Connect the Chain**: Tie the retriever and the prompt together using LangChain's retrieval chain capabilities.
+
+### Phase 4: The "Level-Up" (Citations)
+
+Add citation functionality so the bot highlights the exact source. The retrieval chain returns the metadata (like page numbers and source filenames) attached to the chunks it used. This is parsed and printed out alongside the final AI response to provide grounded, verifiable answers.
+
+▶️ Running the Application
+--------------------------
+
+Ensure you have a sample PDF (e.g., `handbook.pdf`) in your root directory.
+
+    python main.py
+    
+
+The script will ingest the document, embed the chunks, and process the hardcoded user question, returning a sourced answer based on your specific documents.
